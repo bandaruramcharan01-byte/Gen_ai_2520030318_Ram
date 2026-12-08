@@ -1,0 +1,44 @@
+
+from transformers import AutoTokenizer
+
+TOKENIZERS = {
+    "BPE - GPT-2": "gpt2",
+    "WordPiece - Multilingual BERT": "bert-base-multilingual-cased",
+    "SentencePiece - XLM-R": "xlm-roberta-base"
+}
+
+TEXTS = {
+    "English": "Artificial intelligence is changing the world.",
+    "Telugu": "కృత్రిమ మేధస్సు ప్రపంచాన్ని మారుస్తోంది.",
+    "Hindi": "कृत्रिम बुद्धिमत्ता दुनिया को बदल रही है।"
+}
+
+def load_tokenizers():
+    loaded = {}
+    for name, model in TOKENIZERS.items():
+        print(f"Loading {name}...")
+        loaded[name] = AutoTokenizer.from_pretrained(model)
+    return loaded
+
+def compare_tokenizers(loaded):
+    for language, text in TEXTS.items():
+        print("\n" + "=" * 75)
+        print("LANGUAGE:", language)
+        print("INPUT TEXT:", text)
+
+        for name, tokenizer in loaded.items():
+            encoded = tokenizer(text, add_special_tokens=True)
+            ids = encoded["input_ids"]
+            tokens = tokenizer.convert_ids_to_tokens(ids)
+
+            print("\n", name)
+            print("Tokens:", tokens)
+            print("Token IDs:", ids)
+            print("Token count:", len(ids))
+
+def main():
+    tokenizers = load_tokenizers()
+    compare_tokenizers(tokenizers)
+
+if __name__ == "__main__":
+    main()
